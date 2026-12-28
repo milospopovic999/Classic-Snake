@@ -1,0 +1,20 @@
+body{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background-color: dimgray;
+    margin: 0;
+    gap: 30px;
+}
+
+#header1{
+    color: white;
+    text-align: center;
+}
+
+#gameBoard{
+    background-color: black;
+    border: 2px solid white;
+    border-radius: 3px;
+}
