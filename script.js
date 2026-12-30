@@ -5,14 +5,17 @@ const cellSize = 20;
 const gameSpeed = 200;
 const columns = canvas.width / cellSize;
 const rows = canvas.height / cellSize;
+const scoreElement = document.getElementById("score");
+const pointsPerFood = 10;
 
 const startX = canvas.width / 2;
 const startY = canvas.height / 2;
 const snake = [
-    {x: startX, y: startY},
-    {x: startX - cellSize, y: startY},
-    {x: startX - cellSize * 2, y: startY}
+    { x: startX, y: startY },
+    { x: startX - cellSize, y: startY },
+    { x: startX - cellSize * 2, y: startY }
 ];
+const initialLength = snake.length;
 
 
 let directionX = 1;
@@ -24,6 +27,9 @@ let foodY;
 document.addEventListener("keydown", changeDirection);
 
 function changeDirection(event) {
+    console.log("Key pressed:", event.key);
+    console.log("Can change direction:", canChangeDirection);
+    console.log("Direction:", directionX, directionY);
     const key = event.key.toLowerCase();
 
     if (key.startsWith("arrow")) {
@@ -50,6 +56,7 @@ function changeDirection(event) {
 }
 
 function moveSnake() {
+    console.log("Moving:", snake[0].x, snake[0].y);
     const newHead = {
         x: snake[0].x + directionX * cellSize,
         y: snake[0].y + directionY * cellSize
@@ -60,7 +67,8 @@ function moveSnake() {
     if (hitWall || checkSelfCollision(newHead)) {
         clearInterval(gameInterval);
 
-        const message = hitWall ? "Game over! You hit the wall." : "Game over! You hit yourself."
+        const message = hitWall ? 'Game over! You hit the wall.\nFinal score: ' + getScore()
+            : 'Game over! You hit yourself.\nFinal score: ' + getScore();
         alert(message);
         return;
     }
@@ -69,7 +77,7 @@ function moveSnake() {
 
     if (checkFoodCollision(newHead)) {
         generateFood();
-        console.log("Snake length:", snake.length);
+        updateScore();
     } else {
         snake.pop();
     }
@@ -113,7 +121,16 @@ function checkFoodCollision(head) {
     return foodX === head.x && foodY === head.y;
 }
 
+function getScore() {
+    return (snake.length - initialLength) * pointsPerFood;
+}
+
+function updateScore() {
+    scoreElement.textContent = getScore();
+}
+
 generateFood();
 drawFood();
 drawSnake();
+updateScore();
 const gameInterval = setInterval(moveSnake, gameSpeed);
