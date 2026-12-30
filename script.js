@@ -55,9 +55,13 @@ function moveSnake() {
         y: snake[0].y + directionY * cellSize
     };
 
-    if (checkCollision(newHead)) {
+
+    const hitWall = checkWallCollision(newHead);
+    if (hitWall || checkSelfCollision(newHead)) {
         clearInterval(gameInterval);
-        alert("Game over");
+
+        const message = hitWall ? "Game over! You hit the wall." : "Game over! You hit yourself."
+        alert(message);
         return;
     }
 
@@ -85,8 +89,12 @@ function drawSnake() {
     }
 }
 
-function checkCollision(head) {
+function checkWallCollision(head) {
     return head.x < 0 || head.x >= canvas.width || head.y < 0 || head.y >= canvas.height;
+}
+
+function checkSelfCollision(head) {
+    return snake.slice(0, -1).some(segment => segment.x === head.x && segment.y === head.y);
 }
 
 function generateFood() {
