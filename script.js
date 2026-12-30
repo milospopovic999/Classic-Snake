@@ -6,8 +6,15 @@ const gameSpeed = 200;
 const columns = canvas.width / cellSize;
 const rows = canvas.height / cellSize;
 
-let snakeX = canvas.width / 2;
-let snakeY = canvas.height / 2;
+const startX = canvas.width / 2;
+const startY = canvas.height / 2;
+const snake = [
+    {x: startX, y: startY},
+    {x: startX - cellSize, y: startY},
+    {x: startX - cellSize * 2, y: startY}
+];
+
+
 let directionX = 1;
 let directionY = 0;
 let canChangeDirection = true;
@@ -18,7 +25,7 @@ document.addEventListener("keydown", changeDirection);
 
 function changeDirection(event) {
     const key = event.key.toLowerCase();
-    
+
     if (key.startsWith("arrow")) {
         event.preventDefault();
     }
@@ -43,13 +50,24 @@ function changeDirection(event) {
 }
 
 function moveSnake() {
-    snakeX += directionX * cellSize;
-    snakeY += directionY * cellSize;
+    const newHead = {
+        x: snake[0].x + directionX * cellSize,
+        y: snake[0].y + directionY * cellSize
+    };
 
-    if (checkCollision()) {
+    if (checkCollision(newHead)) {
         clearInterval(gameInterval);
         alert("Game over");
         return;
+    }
+
+    snake.unshift(newHead);
+
+    if (checkFoodCollision(newHead)) {
+        generateFood();
+        console.log("Snake length:", snake.length);
+    } else {
+        snake.pop();
     }
 
     ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -61,24 +79,30 @@ function moveSnake() {
 }
 
 function drawSnake() {
-    ctx.fillStyle = "lime";
-    ctx.fillRect(snakeX, snakeY, cellSize, cellSize);
+    for (const segment of snake) {
+        ctx.fillStyle = segment === snake[0] ? "lime" : "green";
+        ctx.fillRect(segment.x, segment.y, cellSize - 1, cellSize - 1);
+    }
 }
 
-function checkCollision() {
-    return snakeX < 0 || snakeX >= canvas.width || snakeY < 0 || snakeY >= canvas.height;
+function checkCollision(head) {
+    return head.x < 0 || head.x >= canvas.width || head.y < 0 || head.y >= canvas.height;
 }
 
 function generateFood() {
     do {
         foodX = Math.floor(Math.random() * columns) * cellSize;
         foodY = Math.floor(Math.random() * rows) * cellSize;
-    } while (foodX === snakeX && foodY === snakeY);
+    } while (snake.some(segment => segment.x === foodX && segment.y === foodY));
 }
 
 function drawFood() {
     ctx.fillStyle = "red";
     ctx.fillRect(foodX, foodY, cellSize, cellSize);
+}
+
+function checkFoodCollision(head) {
+    return foodX === head.x && foodY === head.y;
 }
 
 generateFood();
