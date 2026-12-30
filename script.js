@@ -4,6 +4,7 @@ const ctx = canvas.getContext("2d");
 const cellSize = 20;
 const gameSpeed = 200;
 
+
 let snakeX = canvas.width / 2;
 let snakeY = canvas.height / 2;
 let directionX = 1;
@@ -39,9 +40,16 @@ function changeDirection(event) {
 }
 
 function moveSnake() {
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
     snakeX += directionX * cellSize;
     snakeY += directionY * cellSize;
+
+    if (checkCollision()){
+        clearInterval(gameInterval);
+        alert("Game over");
+        return;
+    }
+
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
     drawSnake();
     canChangeDirection = true;
 }
@@ -51,5 +59,9 @@ function drawSnake() {
     ctx.fillRect(snakeX, snakeY, cellSize, cellSize);
 }
 
+function checkCollision() {
+    return snakeX < 0 || snakeX >= canvas.width || snakeY < 0 || snakeY >= canvas.height;
+}
+
 drawSnake();
-setInterval(moveSnake, gameSpeed);
+const gameInterval = setInterval(moveSnake, gameSpeed);
