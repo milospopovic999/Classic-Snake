@@ -3,13 +3,16 @@ const canvas = document.getElementById("gameBoard");
 const ctx = canvas.getContext("2d");
 const cellSize = 20;
 const gameSpeed = 200;
-
+const columns = canvas.width / cellSize;
+const rows = canvas.height / cellSize;
 
 let snakeX = canvas.width / 2;
 let snakeY = canvas.height / 2;
 let directionX = 1;
 let directionY = 0;
 let canChangeDirection = true;
+let foodX;
+let foodY;
 
 document.addEventListener("keydown", changeDirection);
 
@@ -43,14 +46,17 @@ function moveSnake() {
     snakeX += directionX * cellSize;
     snakeY += directionY * cellSize;
 
-    if (checkCollision()){
+    if (checkCollision()) {
         clearInterval(gameInterval);
         alert("Game over");
         return;
     }
 
     ctx.clearRect(0, 0, canvas.width, canvas.height);
+
     drawSnake();
+    drawFood();
+
     canChangeDirection = true;
 }
 
@@ -63,5 +69,19 @@ function checkCollision() {
     return snakeX < 0 || snakeX >= canvas.width || snakeY < 0 || snakeY >= canvas.height;
 }
 
+function generateFood() {
+    do {
+        foodX = Math.floor(Math.random() * columns) * cellSize;
+        foodY = Math.floor(Math.random() * rows) * cellSize;
+    } while (foodX === snakeX && foodY === snakeY);
+}
+
+function drawFood() {
+    ctx.fillStyle = "red";
+    ctx.fillRect(foodX, foodY, cellSize, cellSize);
+}
+
+generateFood();
+drawFood();
 drawSnake();
 const gameInterval = setInterval(moveSnake, gameSpeed);
