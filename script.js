@@ -7,30 +7,41 @@ const columns = canvas.width / cellSize;
 const rows = canvas.height / cellSize;
 const scoreElement = document.getElementById("score");
 const pointsPerFood = 10;
+const totalCells = rows * columns;
 
 const startX = canvas.width / 2;
 const startY = canvas.height / 2;
-const snake = [
-    { x: startX, y: startY },
-    { x: startX - cellSize, y: startY },
-    { x: startX - cellSize * 2, y: startY }
-];
-const initialLength = snake.length;
 
+const initialLength = 3;
+const snake = [];
+const gameTitle = document.getElementById("gameTitle");
+const gameOverlay = document.querySelector("#gameOverlay");
+const gameMessage = document.getElementById("gameMessage");
+const finalScore = document.getElementById("finalScore");
+const restartMessage = document.getElementById("restartMessage");
 
-let directionX = 1;
-let directionY = 0;
-let canChangeDirection = true;
+let directionX;
+let directionY;
+let canChangeDirection;
 let foodX;
 let foodY;
+let gameInterval;
+let gameOver;
+
+let foodSize = cellSize;
+let pulseDirection = -2;
 
 document.addEventListener("keydown", changeDirection);
 
 function changeDirection(event) {
-    console.log("Key pressed:", event.key);
-    console.log("Can change direction:", canChangeDirection);
-    console.log("Direction:", directionX, directionY);
     const key = event.key.toLowerCase();
+
+    if (gameOver) {
+        if (key === "enter") {
+            startGame();
+        }
+        return;
+    }
 
     if (key.startsWith("arrow")) {
         event.preventDefault();
@@ -56,7 +67,6 @@ function changeDirection(event) {
 }
 
 function moveSnake() {
-    console.log("Moving:", snake[0].x, snake[0].y);
     const newHead = {
         x: snake[0].x + directionX * cellSize,
         y: snake[0].y + directionY * cellSize
@@ -66,20 +76,30 @@ function moveSnake() {
     const hitWall = checkWallCollision(newHead);
     if (hitWall || checkSelfCollision(newHead)) {
         clearInterval(gameInterval);
-
-        const message = hitWall ? 'Game over! You hit the wall.\nFinal score: ' + getScore()
-            : 'Game over! You hit yourself.\nFinal score: ' + getScore();
-        alert(message);
+        gameOver = true;
+        showGameOver(hitWall ? "You hit the wall." : "You hit yourself.");
         return;
     }
 
     snake.unshift(newHead);
 
     if (checkFoodCollision(newHead)) {
-        generateFood();
         updateScore();
+
+        if (checkVictory()) {
+            clearInterval(gameInterval);
+            gameOver = true;
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            drawSnake();
+            showVictory();
+
+            return;
+        }
+        generateFood();
     } else {
         snake.pop();
+        pulseFood();
     }
 
     ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -106,6 +126,8 @@ function checkSelfCollision(head) {
 }
 
 function generateFood() {
+    foodSize = cellSize;
+    pulseDirection = -2;
     do {
         foodX = Math.floor(Math.random() * columns) * cellSize;
         foodY = Math.floor(Math.random() * rows) * cellSize;
@@ -113,12 +135,22 @@ function generateFood() {
 }
 
 function drawFood() {
+    const offset = (cellSize - foodSize) / 2;
+
     ctx.fillStyle = "red";
-    ctx.fillRect(foodX, foodY, cellSize, cellSize);
+    ctx.fillRect(foodX + offset, foodY + offset, foodSize, foodSize);
 }
 
 function checkFoodCollision(head) {
     return foodX === head.x && foodY === head.y;
+}
+
+function pulseFood() {
+    foodSize += pulseDirection;
+
+    if (foodSize <= 10 || foodSize >= cellSize) {
+        pulseDirection *= -1;
+    }
 }
 
 function getScore() {
@@ -129,8 +161,76 @@ function updateScore() {
     scoreElement.textContent = getScore();
 }
 
-generateFood();
-drawFood();
-drawSnake();
-updateScore();
-const gameInterval = setInterval(moveSnake, gameSpeed);
+function hideGameOver() {
+    gameOverlay.classList.add('hidden');
+}
+
+function showGameOver(reason) {
+    gameTitle.classList.remove('victory');
+    gameTitle.textContent = "GAME OVER!";
+    gameMessage.textContent = reason;
+    finalScore.textContent = "Score: " + getScore();
+    gameOverlay.classList.remove('hidden');
+}
+
+function checkVictory() {
+    return snake.length === totalCells;
+}
+
+function showVictory() {
+    gameTitle.textContent = "YOU WIN!";
+    gameTitle.classList.add('victory');
+    gameOverlay.classList.remove('hidden');
+    gameMessage.textContent = "You filled the entire board!";
+    finalScore.textContent = "Score: " + getScore();
+}
+
+function startGame() {
+    clearInterval(gameInterval);
+
+    resetGame();
+    hideGameOver();
+
+    gameTitle.classList.remove("start", "victory");
+    finalScore.classList.remove("hidden");
+    restartMessage.textContent = "PRESS ENTER TO RESTART";
+
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    generateFood();
+    drawFood();
+    drawSnake();
+    updateScore();
+
+    gameInterval = setInterval(moveSnake, gameSpeed);
+}
+
+function resetGame() {
+    snake.length = 0;
+    for (let i = 0; i < initialLength; i++) {
+        snake.push(
+            { x: startX - cellSize * i, y: startY }
+        );
+    }
+    directionX = 1;
+    directionY = 0;
+    canChangeDirection = true;
+    gameOver = false;
+}
+
+function showStartScreen() {
+    gameOver = true;
+
+    gameTitle.textContent = "READY?";
+    gameTitle.classList.add("start");
+
+    gameMessage.textContent = "Use WASD or Arrow Keys";
+
+    finalScore.classList.add("hidden");
+
+    restartMessage.textContent = "PRESS ENTER TO PLAY";
+
+    gameOverlay.classList.remove("hidden");
+}
+
+showStartScreen();

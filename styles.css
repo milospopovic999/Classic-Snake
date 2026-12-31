@@ -15,9 +15,11 @@ body {
     min-height: 100vh;
     margin: 0;
     gap: 20px;
+    font-family: retroStyle, monospace;
 }
 
 #gameBoard {
+    display: block;
     background-color: black;
     border: 5px solid rgb(176, 0, 0);
     border-radius: 3px;
@@ -36,7 +38,82 @@ body {
 #points {
     color: white;
     font-size: 42px;
-    font-family: retroStyle;
     margin: 0;
+}
+
+#gameContainer {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+    width: fit-content;
+}
+
+#gameOverlay {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    position: absolute;
+    inset: 5px;
+    background-color: rgba(0, 0, 0, 0.8);
+    gap: 15px;
+}
+
+#gameOverlay.hidden {
+    display: none;
+}
+
+#gameTitle, #gameMessage, #finalScore, #restartMessage {
+    color: aliceblue;
+    margin: 0px;
+}
+
+#gameTitle {
+    color: rgb(170, 3, 3);
+    font-size: 60px;
+}
+
+#gameTitle.victory {
+    color: lime;
+}
+
+#gameTitle.start {
+    color: gold;
+}
+
+#finalScore.hidden {
+    display: none;
+}
+
+#gameMessage {
+    color: white;
+    font-size: 30px;
+}
+
+#finalScore {
+    color: rgb(179, 179, 2);
+    font-size: 40px;
+}
+
+@keyframes blink {
+    0% {
+        opacity: 1;
+    }
+
+    50% {
+        opacity: 0;
+    }
+
+    100% {
+        opacity: 1;
+    }
+}
+
+#restartMessage {
+    color: rgb(0, 154, 0);
+    font-size: 28px;
+    animation: blink 1s steps(1, end) infinite;
 }
 
