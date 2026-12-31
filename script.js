@@ -48,16 +48,16 @@ function changeDirection(event) {
     }
     if (!canChangeDirection) return;
 
-    if (['arrowright', 'd'].includes(key) && directionX === 0) {
+    if (["arrowright", "d"].includes(key) && directionX === 0) {
         directionX = 1;
         directionY = 0;
-    } else if (['arrowleft', 'a'].includes(key) && directionX === 0) {
+    } else if (["arrowleft", "a"].includes(key) && directionX === 0) {
         directionX = -1;
         directionY = 0;
-    } else if (['arrowup', 'w'].includes(key) && directionY === 0) {
+    } else if (["arrowup", "w"].includes(key) && directionY === 0) {
         directionX = 0;
         directionY = -1;
-    } else if (['arrowdown', 's'].includes(key) && directionY === 0) {
+    } else if (["arrowdown", "s"].includes(key) && directionY === 0) {
         directionX = 0;
         directionY = 1;
     } else {
@@ -71,7 +71,6 @@ function moveSnake() {
         x: snake[0].x + directionX * cellSize,
         y: snake[0].y + directionY * cellSize
     };
-
 
     const hitWall = checkWallCollision(newHead);
     if (hitWall || checkSelfCollision(newHead)) {
@@ -122,7 +121,7 @@ function checkWallCollision(head) {
 }
 
 function checkSelfCollision(head) {
-    return snake.slice(0, -1).some(segment => segment.x === head.x && segment.y === head.y);
+    return snake.slice(0, -1).some((segment) => segment.x === head.x && segment.y === head.y);
 }
 
 function generateFood() {
@@ -131,7 +130,7 @@ function generateFood() {
     do {
         foodX = Math.floor(Math.random() * columns) * cellSize;
         foodY = Math.floor(Math.random() * rows) * cellSize;
-    } while (snake.some(segment => segment.x === foodX && segment.y === foodY));
+    } while (snake.some((segment) => segment.x === foodX && segment.y === foodY));
 }
 
 function drawFood() {
@@ -162,15 +161,15 @@ function updateScore() {
 }
 
 function hideGameOver() {
-    gameOverlay.classList.add('hidden');
+    gameOverlay.classList.add("hidden");
 }
 
 function showGameOver(reason) {
-    gameTitle.classList.remove('victory');
+    gameTitle.classList.remove("victory");
     gameTitle.textContent = "GAME OVER!";
     gameMessage.textContent = reason;
     finalScore.textContent = "Score: " + getScore();
-    gameOverlay.classList.remove('hidden');
+    gameOverlay.classList.remove("hidden");
 }
 
 function checkVictory() {
@@ -179,8 +178,8 @@ function checkVictory() {
 
 function showVictory() {
     gameTitle.textContent = "YOU WIN!";
-    gameTitle.classList.add('victory');
-    gameOverlay.classList.remove('hidden');
+    gameTitle.classList.add("victory");
+    gameOverlay.classList.remove("hidden");
     gameMessage.textContent = "You filled the entire board!";
     finalScore.textContent = "Score: " + getScore();
 }
@@ -208,9 +207,7 @@ function startGame() {
 function resetGame() {
     snake.length = 0;
     for (let i = 0; i < initialLength; i++) {
-        snake.push(
-            { x: startX - cellSize * i, y: startY }
-        );
+        snake.push({ x: startX - cellSize * i, y: startY });
     }
     directionX = 1;
     directionY = 0;

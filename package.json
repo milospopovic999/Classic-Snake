@@ -1,0 +1,38 @@
+{
+    "name": "classic-snake",
+    "version": "0.1.0",
+    "private": true,
+    "description": "A retro browser game built with vanilla JavaScript, HTML5 Canvas and CSS.",
+    "type": "module",
+    "scripts": {
+        "lint": "eslint .",
+        "lint-fix": "eslint . --fix",
+        "format": "prettier --write .",
+        "format:check": "prettier --check ."
+    },
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/milospopovic999/Classic-Snake.git"
+    },
+    "keywords": [
+        "snake",
+        "retro",
+        "arcade",
+        "javascript",
+        "html5",
+        "canvas",
+        "browser-game"
+    ],
+    "author": "Milos Popovic",
+    "license": "UNLICENSED",
+    "bugs": {
+        "url": "https://github.com/milospopovic999/Classic-Snake/issues"
+    },
+    "homepage": "https://github.com/milospopovic999/Classic-Snake#readme",
+    "devDependencies": {
+        "@eslint/js": "^10.0.1",
+        "eslint": "^10.17.0",
+        "globals": "^17.15.1",
+        "prettier": "^3.10.3"
+    }
+}

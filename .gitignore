@@ -7,3 +7,17 @@ Thumbs.db
 
 # Editor
 .vscode/
+
+# Node.js
+node_modules/
+npm-debug.log
+
+# Testing
+coverage/
+playwright_report/
+test_results/
+
+# Enviroment variables
+.env
+.env.*
+!.env.example
