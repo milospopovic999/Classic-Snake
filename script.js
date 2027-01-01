@@ -1,3 +1,11 @@
+import {
+    getScore,
+    checkVictory,
+    checkFoodCollision,
+    checkSelfCollision,
+    checkWallCollision
+} from "./gameLogic.js";
+
 /** @type {HTMLCanvasElement} */
 const canvas = document.getElementById("gameBoard");
 const ctx = canvas.getContext("2d");
@@ -72,8 +80,8 @@ function moveSnake() {
         y: snake[0].y + directionY * cellSize
     };
 
-    const hitWall = checkWallCollision(newHead);
-    if (hitWall || checkSelfCollision(newHead)) {
+    const hitWall = checkWallCollision(newHead, canvas.width, canvas.height);
+    if (hitWall || checkSelfCollision(newHead, snake)) {
         clearInterval(gameInterval);
         gameOver = true;
         showGameOver(hitWall ? "You hit the wall." : "You hit yourself.");
@@ -82,10 +90,10 @@ function moveSnake() {
 
     snake.unshift(newHead);
 
-    if (checkFoodCollision(newHead)) {
+    if (checkFoodCollision(newHead, foodX, foodY)) {
         updateScore();
 
-        if (checkVictory()) {
+        if (checkVictory(snake.length, totalCells)) {
             clearInterval(gameInterval);
             gameOver = true;
 
@@ -116,14 +124,6 @@ function drawSnake() {
     }
 }
 
-function checkWallCollision(head) {
-    return head.x < 0 || head.x >= canvas.width || head.y < 0 || head.y >= canvas.height;
-}
-
-function checkSelfCollision(head) {
-    return snake.slice(0, -1).some((segment) => segment.x === head.x && segment.y === head.y);
-}
-
 function generateFood() {
     foodSize = cellSize;
     pulseDirection = -2;
@@ -140,10 +140,6 @@ function drawFood() {
     ctx.fillRect(foodX + offset, foodY + offset, foodSize, foodSize);
 }
 
-function checkFoodCollision(head) {
-    return foodX === head.x && foodY === head.y;
-}
-
 function pulseFood() {
     foodSize += pulseDirection;
 
@@ -152,12 +148,8 @@ function pulseFood() {
     }
 }
 
-function getScore() {
-    return (snake.length - initialLength) * pointsPerFood;
-}
-
 function updateScore() {
-    scoreElement.textContent = getScore();
+    scoreElement.textContent = getScore(snake.length, initialLength, pointsPerFood);
 }
 
 function hideGameOver() {
@@ -168,12 +160,8 @@ function showGameOver(reason) {
     gameTitle.classList.remove("victory");
     gameTitle.textContent = "GAME OVER!";
     gameMessage.textContent = reason;
-    finalScore.textContent = "Score: " + getScore();
+    finalScore.textContent = "Score: " + getScore(snake.length, initialLength, pointsPerFood);
     gameOverlay.classList.remove("hidden");
-}
-
-function checkVictory() {
-    return snake.length === totalCells;
 }
 
 function showVictory() {
@@ -181,7 +169,7 @@ function showVictory() {
     gameTitle.classList.add("victory");
     gameOverlay.classList.remove("hidden");
     gameMessage.textContent = "You filled the entire board!";
-    finalScore.textContent = "Score: " + getScore();
+    finalScore.textContent = "Score: " + getScore(snake.length, initialLength, pointsPerFood);
 }
 
 function startGame() {
