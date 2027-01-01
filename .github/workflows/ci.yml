@@ -34,3 +34,40 @@ jobs:
 
             - name: Run unit tests
               run: npm test
+    deploy:
+        name: Deploy to GitHub Pages
+        needs: code-quality
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        runs-on: ubuntu-latest
+
+        permissions:
+            contents: read
+            pages: write
+            id-token: write
+
+        environment:
+            name: github-pages
+            url: ${{ steps.deployment.outputs.page_url }}
+
+        concurrency:
+            group: github-pages
+            cancel-in-progress: false
+
+        steps:
+            - name: Checkout repository
+              uses: actions/checkout@v7
+
+            - name: Prepare deployment files
+              run: |
+                  mkdir dist
+                  cp index.html styles.css script.js gameLogic.js dist/
+                  cp -r assets dist/
+
+            - name: Upload Pages artifact
+              uses: actions/upload-pages-artifact@v5
+              with:
+                  path: dist
+
+            - name: Deploy to GitHub Pages
+              id: deployment
+              uses: actions/deploy-pages@v5
